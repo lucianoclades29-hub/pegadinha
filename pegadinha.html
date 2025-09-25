@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Testando...</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0f172a;color:#e2e8f0}
+    .card{background:#0b1220;padding:28px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,.6);width:320px;text-align:center}
+    h1{margin:0 0 12px;font-size:20px}
+    p{margin:0 0 18px;color:#aab3c4}
+    button{background:#06b6d4;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+    .reveal{display:none;margin-top:18px}
+    .confetti{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-live="polite">
+    <h1>Verificação rápida</h1>
+    <p>Clique no botão abaixo para continuar o teste.</p>
+    <button id="go">Continuar</button>
+
+    <div class="reveal" id="reveal">
+      <h2>Você caiu na pegadinha! 🎉</h2>
+      <p>Isso foi só uma brincadeira inocente — nada foi coletado.</p>
+      <img src="https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif" alt="celebration" style="max-width:100%;border-radius:8px;margin-top:12px">
+    </div>
+  </div>
+
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <audio id="tada" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" preload="auto"></audio>
+
+  <script>
+    const btn = document.getElementById('go');
+    const reveal = document.getElementById('reveal');
+    const audio = document.getElementById('tada');
+    btn.addEventListener('click', ()=> {
+      reveal.style.display = 'block';
+      audio.currentTime = 0;
+      audio.play().catch(()=>{});
+      launchConfetti();
+      btn.disabled = true;
+      btn.textContent = 'Feito';
+    });
+
+    // Confetti simples
+    function launchConfetti(){
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+      resize(); window.addEventListener('resize', resize);
+      const pieces = [];
+      for(let i=0;i<120;i++){
+        pieces.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height-100,r:Math.random()*6+4,dx:(Math.random()-0.5)*2,dy:Math.random()*3+1,color:`hsl(${Math.random()*360} 90% 60%)`});
+      }
+      let t = 0;
+      function frame(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        for(const p of pieces){
+          p.x += p.dx; p.y += p.dy + Math.sin(t/10 + p.x)*0.5;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(p.x,p.y,p.r,p.r*0.6,0,0,Math.PI*2);
+          ctx.fill();
+        }
+        t++;
+        if(t<220) requestAnimationFrame(frame);
+        else ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+      frame();
+    }
+  </script>
+</body>
+</html>
